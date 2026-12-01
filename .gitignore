@@ -1,6 +1,10 @@
 # Virtual environment
 .venv/
 
+data/
+*.egg-info/
+.venv/
+
 # Python bytecode and tool caches
 __pycache__/
 *.pyc
