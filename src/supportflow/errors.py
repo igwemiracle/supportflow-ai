@@ -14,4 +14,4 @@ class InvalidTransitionError(SupportFlowError):
     def __init__(self, current: str, requested: str) -> None:
         self.current = current
         self.requested = requested
-        super().__init__(f"cannot move ticket from {current!r} to {requested!r}.")
+        super().__init__(f"cannot move ticket from '{current}' to '{requested}'.")
