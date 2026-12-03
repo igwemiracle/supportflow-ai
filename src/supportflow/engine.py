@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from typing import Any
+from collections.abc import Iterable
 
 from supportflow.errors import (
     InvalidTransitionError,
@@ -18,9 +19,17 @@ from supportflow.models import (
 
 
 class TicketEngine:
-    def __init__(self) -> None:
-        self._tickets: dict[int, Ticket] = {}
-        self._next_id: int = 1
+    def __init__(
+        self,
+        tickets: Iterable[Ticket] = (),
+        next_id: int | None = None,
+    ) -> None:
+        tickets = list(tickets)
+        self._tickets: dict[int, Ticket] = {t.id: t for t in tickets}
+        if len(self._tickets) != len(tickets):
+            raise ValidationError("duplicate ticket ids")
+        highest = max(self._tickets, default=0)
+        self._next_id: int = max(next_id or 1, highest + 1)
 
     def create_ticket(
         self,
@@ -99,6 +108,11 @@ class TicketEngine:
     def delete_ticket(self, ticket_id: int) -> None:
         self.get_ticket(ticket_id)  # raises TicketNotFoundError if missing
         del self._tickets[ticket_id]
+
+    def snapshot(self) -> tuple[list[Ticket], int]:
+        """Everything needed to save the engine's state."""
+        
+        return list(self._tickets.values()), self._next_id
 
     def _apply(self, ticket: Ticket, **changes: Any) -> Ticket:
         updated = replace(ticket, updated_at=utc_now(), **changes)

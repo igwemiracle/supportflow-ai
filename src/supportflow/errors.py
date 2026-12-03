@@ -15,3 +15,6 @@ class InvalidTransitionError(SupportFlowError):
         self.current = current
         self.requested = requested
         super().__init__(f"cannot move ticket from '{current}' to '{requested}'.")
+
+class StorageError(SupportFlowError):
+    """The data file cannot be read, written, or understood."""
