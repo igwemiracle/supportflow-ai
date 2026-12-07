@@ -148,3 +148,20 @@ def test_status_input_is_forgiving(run, spelling):
     make_ticket(run)
     code, _, _ = run("status", "1", spelling)
     assert code == 0
+
+def test_closed_ticket_cannot_be_edited(run):
+    make_ticket(run)
+    for status in ("in-progress", "resolved", "closed"):
+        run("status", "1", status)
+    code, _, err = run("update", "1", "--title", "New")
+    assert code == 1
+    assert "closed" in err
+    code, _, _ = run("assign", "1", "Ada")
+    assert code == 1
+
+
+def test_list_shows_most_urgent_first(run):
+    run("create", "Minor", "-e", "a@b.com", "-p", "low")
+    run("create", "Critical", "-e", "a@b.com", "-p", "urgent")
+    _, out, _ = run("list")
+    assert out.index("Critical") < out.index("Minor")

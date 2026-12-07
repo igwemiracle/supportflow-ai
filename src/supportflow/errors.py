@@ -10,6 +10,11 @@ class TicketNotFoundError(SupportFlowError):
     def __init__(self, ticket_id: int) -> None:
         super().__init__(f"ticket {ticket_id} not found.")
 
+class TicketClosedError(SupportFlowError):
+    def __init__(self, ticket_id: int) -> None:
+        self.ticket_id = ticket_id
+        super().__init__(f"ticket {ticket_id} is closed; reopen it first.")
+
 class InvalidTransitionError(SupportFlowError):
     def __init__(self, current: str, requested: str) -> None:
         self.current = current

@@ -7,6 +7,7 @@ from collections.abc import Iterable
 from supportflow.errors import (
     InvalidTransitionError,
     TicketNotFoundError,
+    TicketClosedError,
     ValidationError,
 )
 from supportflow.models import (
@@ -68,7 +69,7 @@ class TicketEngine:
             tickets = [t for t in tickets if t.priority == priority]
         if assigned_to is not None:
             tickets = [t for t in tickets if t.assigned_to == assigned_to]
-        return tickets
+        return sorted(tickets, key=lambda t: (-t.priority, t.id))
 
     def update_ticket(
         self,
@@ -78,7 +79,7 @@ class TicketEngine:
         description: str | None = None,
         priority: Priority | None = None,
     ) -> Ticket:
-        ticket = self.get_ticket(ticket_id)
+        ticket = self._get_editable(ticket_id)
         candidates = {
             "title": title,
             "description": description,
@@ -99,7 +100,7 @@ class TicketEngine:
         return self._apply(ticket, **changes)
 
     def assign_ticket(self, ticket_id: int, agent: str) -> Ticket:
-        ticket = self.get_ticket(ticket_id)
+        ticket = self._get_editable(ticket_id)
         agent = agent.strip()
         if not agent:
             raise ValidationError("agent name must not be empty")
@@ -111,8 +112,14 @@ class TicketEngine:
 
     def snapshot(self) -> tuple[list[Ticket], int]:
         """Everything needed to save the engine's state."""
-        
+
         return list(self._tickets.values()), self._next_id
+
+    def _get_editable(self, ticket_id: int) -> Ticket:
+        ticket = self.get_ticket(ticket_id)
+        if ticket.status is Status.CLOSED:
+            raise TicketClosedError(ticket_id)
+        return ticket
 
     def _apply(self, ticket: Ticket, **changes: Any) -> Ticket:
         updated = replace(ticket, updated_at=utc_now(), **changes)

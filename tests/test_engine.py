@@ -6,6 +6,7 @@ from supportflow.engine import TicketEngine
 from supportflow.errors import (
     InvalidTransitionError,
     SupportFlowError,
+    TicketClosedError,
     TicketNotFoundError,
     ValidationError,
 )
@@ -152,3 +153,31 @@ def test_list_tickets_filters(engine):
     assert [t.id for t in engine.list_tickets(status=Status.IN_PROGRESS)] == [b.id]
     assert [t.id for t in engine.list_tickets(priority=Priority.HIGH)] == [a.id]
     assert [t.id for t in engine.list_tickets(assigned_to="Ada")] == [b.id]
+
+# --- ordering and closed tickets ---
+
+def test_list_orders_most_urgent_first_then_oldest(engine):
+    low = engine.create_ticket("Low", "x", "a@b.com", Priority.LOW)
+    urgent = engine.create_ticket("Urgent", "x", "a@b.com", Priority.URGENT)
+    medium_a = engine.create_ticket("Medium A", "x", "a@b.com")
+    medium_b = engine.create_ticket("Medium B", "x", "a@b.com")
+    ids = [t.id for t in engine.list_tickets()]
+    assert ids == [urgent.id, medium_a.id, medium_b.id, low.id]
+
+
+def test_closed_ticket_rejects_update(engine, ticket):
+    move_to(engine, ticket.id, Status.CLOSED)
+    with pytest.raises(TicketClosedError):
+        engine.update_ticket(ticket.id, priority=Priority.LOW)
+
+
+def test_closed_ticket_rejects_assignment(engine, ticket):
+    move_to(engine, ticket.id, Status.CLOSED)
+    with pytest.raises(TicketClosedError):
+        engine.assign_ticket(ticket.id, "Ada")
+
+
+def test_reopened_ticket_can_be_edited_again(engine, ticket):
+    move_to(engine, ticket.id, Status.CLOSED)
+    engine.change_status(ticket.id, Status.OPEN)
+    assert engine.update_ticket(ticket.id, title="Edited").title == "Edited"
