@@ -1,6 +1,6 @@
-def main() -> None:
-    print("SupportFlow AI: CLI placeholder")
+import sys
 
+from supportflow.cli import main
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

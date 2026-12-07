@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 
 [project.scripts]
-supportflow = "supportflow.__main__:main"
+supportflow = "supportflow.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
