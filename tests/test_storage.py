@@ -70,7 +70,7 @@ def test_unknown_status_in_file_raises_storage_error(path):
     data = json.loads(path.read_text(encoding="utf-8"))
     data["tickets"][0]["status"] = "weird"
     path.write_text(json.dumps(data), encoding="utf-8")
-    with pytest.raises(StorageError):
+    with pytest.raises(StorageError, match="weird"):
         load_tickets(path)
 
 
