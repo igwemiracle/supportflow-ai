@@ -4,9 +4,9 @@ An AI-powered customer support management platform for managing support tickets,
 
 ## Status
 
-**Current Phase:** Phase 1: Python Fundamentals and Project Foundation
+**Completed:** Phase 1: Python Fundamentals and Project Foundation (CLI ticket engine with JSON persistence and automated tests).
 
-**Progress:** The CLI ticket engine is working: create, list, show, update, assign, change status, and delete, with JSON persistence and an automated test suite. Phase 1 wrap-up is in progress.
+**Next:** Phase 2.
 
 ## Planned Features
 
