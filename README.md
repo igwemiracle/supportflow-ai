@@ -6,7 +6,7 @@ An AI-powered customer support management platform for managing support tickets,
 
 **Completed:** Phase 1: Python Fundamentals and Project Foundation (CLI ticket engine with JSON persistence and automated tests).
 
-**Next:** Phase 2.
+**Next:** Status: Phase 2 in progress, FastAPI REST API.
 
 ## Planned Features
 
